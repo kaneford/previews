@@ -108,9 +108,9 @@ o=vec4((vec3(1.,.98,.97)*coma+vec3(.72,.82,1.)*(halo+gas)+vec3(1.,.86,.86)*dust)
   }
   function use(P, t) { g.useProgram(P.p); g.uniform2f(P.u.R, W, H); if (P.u.S) g.uniform1f(P.u.S, S); if (P.u.T) g.uniform1f(P.u.T, t); if (P.u.C) g.uniformMatrix3fv(P.u.C, false, C); if (P.u.E) g.uniformMatrix3fv(P.u.E, false, E); }
 
-  let next = 3.5, m = null, cometAt = null;
+  let next = 3.5, m = null, cometAt = null, tNow = 0;
   function draw(t) {
-    aim(t); g.viewport(0, 0, W, H); g.disable(g.BLEND); g.bindVertexArray(bare);
+    tNow = t; aim(t); g.viewport(0, 0, W, H); g.disable(g.BLEND); g.bindVertexArray(bare);
     use(bg, t); g.uniform3fv(bg.u.cz, o.zenith); g.uniform3fv(bg.u.cm, o.mid); g.uniform3fv(bg.u.cl, o.low); g.uniform3fv(bg.u.cg, o.glow);
     g.uniform4f(bg.u.k, o.glowAmt, o.mw, o.haze, 0); g.uniform3f(bg.u.gd, sin((st.az + o.glowAz) * D), cos((st.az + o.glowAz) * D), 0);
     if (mw) g.bindTexture(g.TEXTURE_2D, mw); g.drawArrays(g.TRIANGLES, 0, 3);
@@ -135,20 +135,31 @@ o=vec4((vec3(1.,.98,.97)*coma+vec3(.72,.82,1.)*(halo+gas)+vec3(1.,.86,.86)*dust)
   KF.add(canvas, draw, { resize: (w, h, k) => { W = w; H = h; K = k; cometAt = null; face(); } });
 
   /* --- point at a star to learn its name, and when the light you're seeing set out. o.cover says what's hidden
-     (behind the land, or the moon); o.own names things in front of the sky (the moon). --- */
-  const tag = o.names && matchMedia('(hover: hover)').matches ? o.names : null; let near = null;
-  const yr = new Date().getFullYear(), round = (v, n) => Math.round(v / n) * n;
-  const ago = ly => !ly ? '' : ' This light left ' + (ly <= 45 ? 'in ' + Math.round(yr - ly) : ly <= 120 ? 'in about ' + Math.round(yr - ly)
-    : ly <= 1000 ? 'around ' + round(yr - ly, 10) : 'about ' + round(ly, 100).toLocaleString('en-US') + ' years ago') + '.';
-  function place() { const q = at(near.v); tag.style.transform = `translate(${q.x / K + 14}px,${(H - q.y) / K - 10}px)`; }
+     (behind the land, or the moon); o.own names things in front of the sky (the moon). The label is a small
+     technical callout: a reticle on the star, a leader line, and the words, opening away from the nearest edges. --- */
+  const tag = o.names && matchMedia('(hover: hover)').matches ? o.names : null; let near = null, spot = null;
+  const yr = new Date().getFullYear(), round = (v, n) => Math.round(v / n) * n, num = v => v.toLocaleString('en-US');
+  const ago = ly => !ly ? '' : 'This light left ' + (ly <= 45 ? 'in ' + Math.round(yr - ly) : ly <= 120 ? 'in about ' + Math.round(yr - ly)
+    : ly <= 1000 ? 'around ' + round(yr - ly, 10) : 'about ' + num(round(ly, 100)) + ' years ago') + '.';
+  let parts = null;
   if (tag) {
-    const list = window.KF_NAMES.map(([name, i, ly]) => ({ name, ly, v: [...A.subarray(i * 6, i * 6 + 3)] }));
+    tag.innerHTML = '<svg class="ret" viewBox="-14 -14 28 28"><circle r="7"/><path d="M0-13v4M0 9v4M-13 0h4M9 0h4"/></svg>'
+      + '<svg class="ldr" viewBox="0 0 44 30"><path d="M0 30L22 8H44"/></svg><span class="lbl"><b></b><span class="tech"></span><span class="say"></span></span>';
+    parts = { b: tag.querySelector('b'), tech: tag.querySelector('.tech'), say: tag.querySelector('.say') };
+  }
+  function pin(x, y) { // x, y in client pixels
+    spot = { x, y }; tag.style.transform = `translate(${x}px,${y}px)`;
+    tag.classList.toggle('l', x > innerWidth - 330); tag.classList.toggle('d', y < 150);
+  }
+  function place() { const q = at(near.v); pin(q.x / K, (H - q.y) / K); }
+  if (tag) {
+    const list = window.KF_NAMES.map(([name, i, ly, c]) => ({ name, ly, con: window.KF_CON[c], mag: A[i * 6 + 3], v: [...A.subarray(i * 6, i * 6 + 3)] }));
     addEventListener('pointermove', e => {
       if (!E) return; const r = canvas.getBoundingClientRect(), x = (e.clientX - r.left) * K, y = H - (e.clientY - r.top) * K;
       let best = null;
       if (!e.target.closest('a,button,section:not([data-sky])')) {
         const own = o.own && o.own(e.clientX, e.clientY);
-        if (own) best = { name: own, own: true };
+        if (own) best = Object.assign({ own: true }, own);
         else {
           const hits = [];
           for (const s of list) { const q = at(s.v); if (q.z < .2 || q.alt < .02) continue; const d = Math.hypot(q.x - x, q.y - y); if (d < 26 * K) hits.push([d, s, q]); }
@@ -157,11 +168,17 @@ o=vec4((vec3(1.,.98,.97)*coma+vec3(.72,.82,1.)*(halo+gas)+vec3(1.,.86,.86)*dust)
         }
       }
       if ((best && best.name) !== (near && near.name)) {
-        near = best; tag.classList.toggle('on', !!near);
-        if (near) tag.textContent = near.own ? near.name : near.name + '.' + ago(near.ly);
+        near = best; tag.classList.remove('on');
+        if (near) {
+          parts.b.textContent = near.name; tag.classList.toggle('own', !!near.own);
+          parts.tech.textContent = near.own ? near.tech : [near.con, 'mag ' + near.mag.toFixed(1), near.ly ? (near.ly < 100 ? near.ly.toFixed(1) : num(Math.round(near.ly))) + ' ly' : ''].filter(Boolean).join(' · ');
+          parts.say.textContent = near.own ? near.say : ago(near.ly);
+          void tag.offsetWidth; tag.classList.add('on');      // restart the little draw-in for each new star
+        }
       }
-      if (near && near.own) tag.style.transform = `translate(${e.clientX + 16}px,${e.clientY - 12}px)`; else if (near) place();
+      if (near && near.own) pin(near.x, near.y); else if (near) place();
     }, { passive: true });
   }
-  return { at: v => at(v) };
+  // local sidereal time, in hours, for the sky as drawn (which turns faster than life); and what's named now, for the pointer's reticle
+  return { at: v => at(v), target: () => !near ? null : near.own ? { x: near.cx, y: near.cy, r: near.r, name: near.name } : spot && { x: spot.x, y: spot.y, r: 0, name: near.name }, lst: () => (((280.46061837 + 360.98564736629 * (jd0 + tNow * o.speed / 86400 - 2451545) + lon) % 360) + 360) % 360 / 15, speed: o.speed };
 }

@@ -3,9 +3,9 @@
 const MoonPhase = (d = new Date()) => { // 0 new, .5 full. Mean lunation from the new moon of 6 January 2000, 18:14 UT
   const x = (d / 864e5 + 2440587.5 - 2451550.26) / 29.530588853; return x - Math.floor(x);
 };
-const MoonWords = ph => { // 'first quarter, 62% lit'
-  const names = ['new moon', 'waxing crescent', 'first quarter', 'waxing gibbous', 'full moon', 'waning gibbous', 'last quarter', 'waning crescent'];
-  return names[Math.round(ph * 8) % 8] + ', ' + Math.round((1 - Math.cos(ph * 2 * Math.PI)) * 50) + '% lit';
+const MoonInfo = ph => { // { name: 'first quarter', lit: 62, age: 7.4 } — age in days since new moon
+  const p = ((ph % 1) + 1) % 1, names = ['new moon', 'waxing crescent', 'first quarter', 'waxing gibbous', 'full moon', 'waning gibbous', 'last quarter', 'waning crescent'];
+  return { name: names[Math.round(p * 8) % 8], lit: Math.round((1 - Math.cos(p * 2 * Math.PI)) * 50), age: p * 29.530588853 };
 };
 // state() returns, in CSS pixels from the canvas's top left: { x, y, r, phase, cut, keep, lit, shade, dark }.
 // cut and keep clip the moon to one side of a line: keep 1 draws above it, -1 below it, 0 anywhere.

@@ -1,11 +1,57 @@
 /* Ridge: standing on a knoll in western Maine at night. One typeface, light weights, and the sky does the talking. */
-:root{--night:#121116;--pale:#ece9f1;--ink:#1d1a24;--mute:#5b5468;--snow:#f4f1f8;--ash:#bdb6ca;--lav:#b5a6cf;--plum:#655487;--gut:max(clamp(20px,6vw,100px),50vw - 670px);color-scheme:dark}
+:root{--night:#121116;--pale:#ece9f1;--ink:#1d1a24;--mute:#5b5468;--snow:#f4f1f8;--ash:#bdb6ca;--lav:#b5a6cf;--plum:#655487;--mono:"Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--gut:max(clamp(20px,6vw,100px),50vw - 670px);color-scheme:dark}
 body{font:400 18px/1.6 "Albert Sans",system-ui,sans-serif;color:var(--snow);background:#100e1c linear-gradient(#100e1c,#2b2440 55%,#6b5d82) fixed}
 .wrap{width:calc(100% - 2*var(--gut));margin-inline:auto}
 .sky{position:fixed;inset:0;z-index:-1}
 .sky canvas{width:100%;height:100%}
-.star-name{position:fixed;z-index:6;pointer-events:none;left:0;top:0;font-size:15px;line-height:1.2;opacity:0;transition:opacity .4s;white-space:nowrap;text-shadow:0 0 10px #0d0b16,0 0 4px #0d0b16}
+/* a star's name: a reticle on it, a leader line, and a small label that opens away from the nearest edges (l: to the left, d: downward) */
+.star-name{position:fixed;z-index:6;pointer-events:none;left:0;top:0;white-space:nowrap;opacity:0;transition:opacity .3s;--sx:1;--sy:1}
 .star-name.on{opacity:1}
+.star-name.l{--sx:-1}.star-name.d{--sy:-1}
+.star-name svg{position:absolute;overflow:visible;fill:none;stroke:var(--lav);stroke-width:1.2}
+.star-name .ret{left:-14px;top:-14px;width:28px;height:28px}
+.star-name .ldr{left:5px;top:-35px;width:44px;height:30px;transform:scale(var(--sx),var(--sy));stroke-width:1}
+.star-name.own .ret{display:none}
+.star-name.l .ldr{left:-49px}.star-name.d .ldr{top:5px}
+.star-name .ldr path{stroke-dasharray:60}
+.star-name .lbl{position:absolute;left:54px;top:-27px;translate:0 -50%;padding:7px 11px 8px;background:#0f0d1bc4;border-left:1px solid var(--lav);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.star-name.l .lbl{left:auto;right:54px;text-align:right;border-left:0;border-right:1px solid var(--lav)}
+.star-name.d .lbl{top:27px}
+.star-name b{display:block;font:500 12px/1.35 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#fff}
+.star-name .tech{display:block;font:400 11px/1.5 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--lav)}
+.star-name .say{display:block;margin-top:3px;font-size:14px;line-height:1.35;color:#ddd6e8}
+.star-name .tech:empty,.star-name .say:empty{display:none}
+/* drawn in each time: the reticle closes on the star, the leader runs out, the label opens */
+.star-name.on .ret{animation:ret .45s cubic-bezier(.2,.7,.2,1) both}
+.star-name.on .ldr path{animation:ldr .3s .12s ease-out both}
+.star-name.on .lbl{animation:lbl .4s .24s ease-out both}
+.star-name.on.l .lbl{animation-name:lbl-l}
+@keyframes ret{from{scale:1.9;opacity:0}}
+@keyframes ldr{from{stroke-dashoffset:60}}
+@keyframes lbl{from{opacity:0;clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes lbl-l{from{opacity:0;clip-path:inset(0 0 0 100%)}to{clip-path:inset(0 0 0 0)}}
+.still .star-name *{animation:none!important}
+/* the pointer's reticle (spotter.js) */
+.spotter{position:fixed;left:0;top:0;z-index:7;pointer-events:none;color:var(--lav);opacity:0;transition:opacity .35s}
+.spotter.on{opacity:1}
+.spotter.ink{color:var(--plum)}
+.spotter>i{position:absolute;left:0;top:0}
+.spotter .dot{width:6px;height:6px;margin:-3px;border-radius:50%;background:currentColor;box-shadow:0 0 10px 2px currentColor;opacity:.55;transition:opacity .25s}
+.spotter .rw{width:0;height:0;transition:opacity .25s,scale .25s}
+.spotter .rw svg{position:absolute;left:-26px;top:-26px;width:52px;height:52px;fill:none;stroke:currentColor;stroke-width:1;opacity:.55}
+.spotter .rw circle{stroke-dasharray:1.5 3.6;opacity:.7}
+.spotter .sat{position:absolute;left:-2px;top:-2px;width:4px;height:4px;border-radius:50%;background:currentColor;box-shadow:0 0 6px currentColor;animation:orbit 6s linear infinite}
+@keyframes orbit{from{transform:rotate(0) translateX(17px)}to{transform:rotate(360deg) translateX(17px)}}
+.spotter .c{width:10px;height:10px;border:solid currentColor;border-width:1.5px 0 0 1.5px;transform-origin:0 0;opacity:0;transition:opacity .25s}
+.spotter .ping{width:44px;height:44px;margin:-22px;border:1px solid currentColor;border-radius:50%;opacity:0}
+.spotter:not([data-k=free]) .c{opacity:.95}
+.spotter:not([data-k=free]) .rw{opacity:0;scale:.4}
+.spotter:not([data-k=free]) .dot{opacity:0}
+.spotter.lock .ping{animation:ping .7s ease-out}
+@keyframes ping{from{opacity:.8;scale:.25}to{opacity:0;scale:1.5}}
+.still .spotter .sat{animation-play-state:paused}
+.still .spotter .ping{animation:none}
+@media (forced-colors:active){.spotter{display:none}}
 
 .head{position:relative;z-index:4;display:flex;justify-content:space-between;align-items:flex-start;gap:24px;padding:clamp(22px,3.4vw,44px) var(--gut) 0}
 .head::before{content:"";position:absolute;inset:0 0 -70px;z-index:-1;background:linear-gradient(#0f0d1b99,#0f0d1b5c 50%,#0f0d1b00)}
@@ -30,7 +76,12 @@ h1{font-weight:300;font-size:clamp(34px,4.7vw,70px);line-height:1.1;letter-spaci
 .m2{bottom:11%;height:13%;background:linear-gradient(#a693bf00,#a693bf70,#a693bf00);animation:drift 46s ease-in-out infinite alternate-reverse}
 @keyframes drift{from{transform:translateX(-7%)}to{transform:translateX(7%)}}
 .still .mist{animation-play-state:paused}
-.note{position:absolute;z-index:3;inset:auto var(--gut) 18px;font-size:15px;line-height:1.5;color:var(--ash);display:flex;flex-wrap:wrap;gap:2px 18px;justify-content:space-between}
+.note{position:absolute;z-index:3;inset:auto var(--gut) 18px;font-size:15px;line-height:1.5;color:var(--ash);display:flex;flex-wrap:wrap;gap:2px 18px;justify-content:space-between;align-items:center}
+/* the readout: what the sky is drawn for, in small technical type, with hairlines between */
+.tele{display:flex;flex-wrap:wrap;gap:2px 0;font:400 12px/1.6 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.tele>span+span::before{content:"";display:inline-block;width:1px;height:10px;margin:0 13px;background:currentColor;opacity:.45;vertical-align:-1px}
+.tele [data-lst]{font-variant-numeric:tabular-nums}
+html:not(.js) .tele .live,.no-gl .tele [data-lst],.no-gl .tele [data-speed],.no-gl .tele .point{display:none}
 @supports (animation-timeline:scroll()){
   /* the farther the layer, the slower it moves */
   .hero .woods>*{animation:par linear both;animation-timeline:scroll();animation-range:0 100vh}
@@ -42,11 +93,27 @@ h2{font-weight:500;font-size:20px;line-height:1.3}
 /* the moon: one canvas behind the hero and the work, held to the screen until the work ends, then carried away with it */
 .stage{position:relative}
 .orb{position:absolute;inset:0;z-index:0;pointer-events:none}
-.orb canvas{position:sticky;top:0;width:100%;height:100vh;height:100svh}
+.orb .view{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.orb canvas{position:absolute;inset:0;width:100%;height:100%}
+/* instruments over the work: a dial of the moon's month, and a readout */
+.dial{position:absolute;inset:0;width:100%;height:100%;overflow:visible;opacity:0}
+.dial .ticks{stroke:#b5a6cf80;stroke-width:1}
+.dial .quarters{stroke:var(--lav);stroke-width:1.2}
+.dial .arc{fill:none;stroke:var(--lav);stroke-width:1.5;stroke-linecap:round}
+.dial .mark{fill:var(--snow)}
+.dial text{font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;fill:var(--ash)}
+.readout{position:absolute;right:var(--gut);bottom:18px;font:400 12px/1.5 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ash);white-space:nowrap;opacity:0;font-variant-numeric:tabular-nums}
 /* the work sits on the night sky, darkened so the words read, with the moon in front of it */
 .work{background:linear-gradient(var(--night),#121116d1 30vh);padding:clamp(60px,9vw,150px) 0 0}
 .work .wrap{position:relative;z-index:1}
 .work h2{color:var(--lav)}
+/* labels in small technical type: a section's number and a hairline, a project's number and field, years */
+.work h2,.day section.wrap>h2,.facts dt,.behave dt,.next span,.by{font:500 13px/1.5 var(--mono);letter-spacing:.12em;text-transform:uppercase}
+.ix{margin-right:12px;opacity:.75}
+.ix::after{content:"";display:inline-block;width:26px;height:1px;margin-left:12px;background:currentColor;vertical-align:.3em;opacity:.7}
+.row .k{font:500 12px/1.5 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--lav);margin-bottom:16px}
+.kick{font:500 13px/1.5 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--lav);margin-bottom:20px}
+.record .y,.posts .y{font:400 14px/1.75 var(--mono);letter-spacing:.04em}
 .row{display:flex;flex-direction:column;justify-content:center;min-height:78vh;max-width:min(600px,44vw);text-decoration:none}
 .row:last-child{min-height:96vh}
 .row .t{font-weight:300;font-size:clamp(34px,4.4vw,66px);line-height:1.06;letter-spacing:-.02em;text-wrap:balance}
@@ -72,7 +139,7 @@ html:not(.js) .work,.no-gl .work{background:var(--night)}
 .posts a{display:flex;justify-content:space-between;gap:30px;padding:20px 0;border-top:1px solid #1d1a2420;text-decoration:none}
 .posts .t{font-size:clamp(21px,2vw,29px);line-height:1.28;max-width:30em}
 .posts a:hover .t{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
-.posts .y{color:var(--mute);padding-top:5px}
+.posts .y{color:var(--mute);padding-top:8px}
 
 .contact{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
 .contact-in{position:relative;z-index:3;padding:0 var(--gut);margin-top:-22vh}
@@ -122,6 +189,7 @@ html:not(.js) .work,.no-gl .work{background:var(--night)}
 
 @media (max-width:1000px){.woods{--pos:68%}}
 @media (hover:none){.point{display:none}}
+@media (max-width:1000px){.tele .wide{display:none}}
 @media (max-width:760px){
   body{font-size:17px}
   .head{flex-direction:column;gap:8px}
@@ -138,5 +206,7 @@ html:not(.js) .work,.no-gl .work{background:var(--night)}
   .record .o{grid-column:2}
   .prose blockquote{margin:40px 0}
   .note{font-size:15px;bottom:12px}
+  .tele .mid{display:none}
+  .readout{display:none}   /* it sits under the words, and on a phone the words pass over everywhere */
   .foot{padding-block:12px}
 }
