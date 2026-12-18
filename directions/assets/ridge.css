@@ -1,10 +1,10 @@
-/* Ridge: standing on the ground at night. One typeface, light weights, and the sky does the talking. */
+/* Ridge: standing on a knoll in western Maine at night. One typeface, light weights, and the sky does the talking. */
 :root{--night:#121116;--pale:#ece9f1;--ink:#1d1a24;--mute:#5b5468;--snow:#f4f1f8;--ash:#bdb6ca;--lav:#b5a6cf;--plum:#655487;--gut:max(clamp(20px,6vw,100px),50vw - 670px);color-scheme:dark}
 body{font:400 18px/1.6 "Albert Sans",system-ui,sans-serif;color:var(--snow);background:#100e1c linear-gradient(#100e1c,#2b2440 55%,#6b5d82) fixed}
 .wrap{width:calc(100% - 2*var(--gut));margin-inline:auto}
 .sky{position:fixed;inset:0;z-index:-1}
 .sky canvas{width:100%;height:100%}
-.star-name{position:absolute;left:0;top:0;font-size:15px;line-height:1.2;opacity:0;transition:opacity .4s;white-space:nowrap;text-shadow:0 0 10px #0d0b16,0 0 4px #0d0b16}
+.star-name{position:fixed;z-index:6;pointer-events:none;left:0;top:0;font-size:15px;line-height:1.2;opacity:0;transition:opacity .4s;white-space:nowrap;text-shadow:0 0 10px #0d0b16,0 0 4px #0d0b16}
 .star-name.on{opacity:1}
 
 .head{position:relative;z-index:4;display:flex;justify-content:space-between;align-items:flex-start;gap:24px;padding:clamp(22px,3.4vw,44px) var(--gut) 0}
@@ -21,48 +21,45 @@ body{font:400 18px/1.6 "Albert Sans",system-ui,sans-serif;color:var(--snow);back
 .hero-text::before{content:"";position:absolute;inset:-16% 2% -30% -34%;z-index:-1;background:radial-gradient(closest-side,#0f0d1bbd,#0f0d1ba6 48%,#0f0d1b4d 76%,#0f0d1b00)}
 h1{font-weight:300;font-size:clamp(34px,4.7vw,70px);line-height:1.1;letter-spacing:-.018em;max-width:17ch}
 .hero-text p{margin-top:26px;max-width:40ch;font-size:clamp(17px,1.35vw,20px);color:#e2dcec}
-.woods{--soil:14px;position:absolute;inset:auto 0 0;height:58%;z-index:1;pointer-events:none}
-.woods img{position:absolute;left:0;width:100%;object-fit:cover;object-position:55% 100%}
-.woods::before{content:"";position:absolute;inset:auto 0 0;height:14%;background:#453c5c}
-/* as wide as the window, and never shorter than its share of the hero, so no treetop is ever cut off */
-.woods .far{bottom:9%;height:auto;min-height:56%}
-.woods .mid{bottom:0;height:auto;min-height:54%}
-.woods .near{bottom:var(--soil);height:auto;min-height:92%}
+/* the land: five layers in one frame, far to near, each filling the box the same way so they line up */
+.woods{--soil:14px;--pos:52%;position:absolute;inset:auto 0 0;height:64%;z-index:1;pointer-events:none}
+.woods img{position:absolute;left:0;bottom:var(--soil);width:100%;height:calc(100% - var(--soil));object-fit:cover;object-position:var(--pos) 100%}
 .woods::after{content:"";position:absolute;inset:auto 0 -1px;height:calc(var(--soil) + 2px);background:var(--night)}
 .mist{position:absolute;left:-30%;width:160%;filter:blur(26px);border-radius:50%}
-.m1{bottom:26%;height:20%;background:linear-gradient(#8d7ca800,#8d7ca866,#8d7ca800);animation:drift 70s ease-in-out infinite alternate}
-.m2{bottom:7%;height:17%;background:linear-gradient(#a693bf00,#a693bf70,#a693bf00);animation:drift 46s ease-in-out infinite alternate-reverse}
+.m1{bottom:22%;height:16%;background:linear-gradient(#9a89b500,#9a89b566,#9a89b500);animation:drift 70s ease-in-out infinite alternate}
+.m2{bottom:11%;height:13%;background:linear-gradient(#a693bf00,#a693bf70,#a693bf00);animation:drift 46s ease-in-out infinite alternate-reverse}
 @keyframes drift{from{transform:translateX(-7%)}to{transform:translateX(7%)}}
 .still .mist{animation-play-state:paused}
 .note{position:absolute;z-index:3;inset:auto var(--gut) 18px;font-size:15px;line-height:1.5;color:var(--ash);display:flex;flex-wrap:wrap;gap:2px 18px;justify-content:space-between}
 @supports (animation-timeline:scroll()){
-  .hero .far{animation:par linear both;animation-timeline:scroll();animation-range:0 100vh;--to:26%}
-  .hero .mid{animation:par linear both;animation-timeline:scroll();animation-range:0 100vh;--to:12%}
+  /* the farther the layer, the slower it moves */
+  .hero .woods>*{animation:par linear both;animation-timeline:scroll();animation-range:0 100vh}
+  .hero .l1{--to:22%}.hero .l2{--to:16%}.hero .m1{--to:14%}.hero .l3{--to:10%}.hero .m2{--to:7%}.hero .l4{--to:4%}.hero .l5{--to:0%}
   @keyframes par{to{transform:translateY(var(--to))}}
 }
 
 h2{font-weight:500;font-size:20px;line-height:1.3}
-.work{background:var(--night);padding:clamp(60px,9vw,150px) 0 clamp(40px,6vw,90px)}
+/* the moon: one canvas behind the hero and the work, held to the screen until the work ends, then carried away with it */
+.stage{position:relative}
+.orb{position:absolute;inset:0;z-index:0;pointer-events:none}
+.orb canvas{position:sticky;top:0;width:100%;height:100vh;height:100svh}
+/* the work sits on the night sky, darkened so the words read, with the moon in front of it */
+.work{background:linear-gradient(var(--night),#121116d1 30vh);padding:clamp(60px,9vw,150px) 0 0}
+.work .wrap{position:relative;z-index:1}
 .work h2{color:var(--lav)}
-.row{--p2:var(--lav);display:grid;grid-template-columns:minmax(0,1fr) clamp(190px,27vw,360px);gap:clamp(24px,7vw,120px);align-items:center;padding:clamp(22px,3vw,46px) 0;text-decoration:none}
-.row .t{display:block;font-weight:300;font-size:clamp(32px,4.6vw,68px);line-height:1.06;letter-spacing:-.02em;text-wrap:balance}
-.row .l{display:block;margin-top:18px;max-width:38ch;color:var(--ash);font-size:clamp(17px,1.4vw,20px)}
-.scope{aspect-ratio:1;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:radial-gradient(circle at 38% 30%,#332c44,#1d1926 72%);box-shadow:inset 0 0 0 1px #ffffff12,inset 0 0 50px #0008}
-.scope .plate{width:84%}
-.row .t,.row .scope{transition:color .5s,filter .6s,opacity .6s}
-/* pointing at one project racks focus onto it, and the others go soft */
-@media (hover:hover){
-  .work:has(.row:hover) .row:not(:hover) .scope{filter:blur(9px);opacity:.55}
-  .work:has(.row:hover) .row:not(:hover) .t{color:#918aa2}
-}
-@media (prefers-reduced-motion:no-preference){@supports (animation-timeline:view()){
-  .row .plate{animation:rack linear both;animation-timeline:view();animation-range:entry 20% cover 42%}
-  @keyframes rack{from{filter:blur(16px);opacity:.25}}
-}}
+.row{display:flex;flex-direction:column;justify-content:center;min-height:78vh;max-width:min(600px,44vw);text-decoration:none}
+.row:last-child{min-height:96vh}
+.row .t{font-weight:300;font-size:clamp(34px,4.4vw,66px);line-height:1.06;letter-spacing:-.02em;text-wrap:balance}
+.row .l{margin-top:18px;max-width:36ch;color:var(--ash);font-size:clamp(17px,1.4vw,20px)}
+.row .more{align-self:flex-start;margin-top:26px;padding:6px 0;background:linear-gradient(currentColor,currentColor) 0 calc(100% - 6px)/0 1px no-repeat;transition:background-size .7s cubic-bezier(.2,.7,.2,1)}
+.row:hover .more,.row:focus-visible .more{background-size:100% 1px}
+.row .t{transition:color .5s}
+@media (hover:hover){.work:has(.row:hover) .row:not(:hover) .t{color:#918aa2}}
+html:not(.js) .work,.no-gl .work{background:var(--night)}
 
 /* the long fades: night to morning on the way down, and back to night for the end */
-.dawn{height:85vh;background:linear-gradient(var(--night),#1d1a26 18%,#3b334d 40%,#766791 64%,#bbafcb 84%,var(--pale))}
-.dawn.short{height:46vh}
+.dawn{height:85vh;background:linear-gradient(#121116d1,#1d1a26 18%,#3b334d 40%,#766791 64%,#bbafcb 84%,var(--pale))}
+.dawn.short{height:46vh;background:linear-gradient(var(--night),#1d1a26 18%,#3b334d 40%,#766791 64%,#bbafcb 84%,var(--pale))}
 .dusk{height:80vh;background:linear-gradient(var(--pale),#bbafcb 16%,#7c6d97e6 42%,#3b334d99 70%,#1d1a2600)}
 .day{background:var(--pale);color:var(--ink);padding:1px 0}
 .day h2{color:var(--plum)}
@@ -85,7 +82,7 @@ h2{font-weight:500;font-size:20px;line-height:1.3}
 
 .small{height:72svh;min-height:540px}
 .small h1{max-width:19ch}
-.small .woods{height:46%}
+.small .woods{height:54%}
 .hero-text .by{margin:0 0 18px}
 .by span{margin-left:18px}
 .lead{padding:10px 0 0}
@@ -123,7 +120,7 @@ h2{font-weight:500;font-size:20px;line-height:1.3}
 .prose>p:first-child{font-size:27px;line-height:1.45;font-weight:350}
 .prose blockquote{margin:56px -60px;font-size:clamp(30px,3.8vw,50px);line-height:1.15;font-weight:300;letter-spacing:-.02em;color:var(--plum)}
 
-@media (max-width:1000px){.woods .near{object-position:9% 100%}}
+@media (max-width:1000px){.woods{--pos:68%}}
 @media (hover:none){.point{display:none}}
 @media (max-width:760px){
   body{font-size:17px}
@@ -132,10 +129,10 @@ h2{font-weight:500;font-size:20px;line-height:1.3}
   .hero-text{padding-top:34px}
   .hero-text::before{inset:-60px 0 -70px;background:linear-gradient(#0f0d1b00,#0f0d1b9c 18%,#0f0d1b9c 82%,#0f0d1b00)}
   .hero-text p{font-size:17px;margin-top:18px}
-  .woods,.small .woods{height:44%;--soil:74px}
+  .woods,.small .woods{height:46%;--soil:74px;--pos:76%}
   .small{height:78svh}
-  .row{grid-template-columns:minmax(0,1fr);gap:26px;padding:36px 0}
-  .scope{width:min(78vw,320px);justify-self:end}
+  .row{max-width:none;min-height:88vh;justify-content:flex-end;padding-bottom:12vh}
+  .row .t,.row .l{text-shadow:0 0 22px #121116,0 0 6px #121116}
   .day section.wrap{grid-template-columns:minmax(0,1fr)}
   .record li{grid-template-columns:76px minmax(0,1fr)}
   .record .o{grid-column:2}

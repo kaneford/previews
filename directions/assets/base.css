@@ -1,9 +1,5 @@
-/* Shared by the three directions: resets, the preview bar, and the bones of the report figure. No look of its own. */
+/* Shared pieces: resets, the preview bar, and the bones of the report figure. No look of its own. */
 @font-face{font-family:"Albert Sans";src:url(albert-sans.woff2) format("woff2");font-weight:100 900;font-display:swap}
-@font-face{font-family:"Archivo";src:url(archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
-@font-face{font-family:"Hanken Grotesk";src:url(hanken-grotesk.woff2) format("woff2");font-weight:100 900;font-display:swap}
-@font-face{font-family:"Grenze Gotisch";src:url(grenze-gotisch.woff2) format("woff2");font-weight:100 900;font-display:swap}
-@font-face{font-family:"UnifrakturMaguntia";src:url(unifraktur-maguntia.woff2) format("woff2");font-display:swap}
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
 body{margin:0;overflow-x:clip;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
@@ -20,6 +16,7 @@ button{font:inherit;color:inherit}
 :focus-visible{outline:3px solid currentColor;outline-offset:4px}
 .pv{display:flex;gap:6px 22px;align-items:center;min-height:38px;padding:0 16px;background:#0b0a0d;color:#aaa5b2;font:13px/1 system-ui,sans-serif;position:relative;z-index:5;overflow-x:auto;white-space:nowrap}
 .pv span{display:flex;gap:2px}
+.pv b{font-weight:600;color:#fff;padding:12px 9px 12px 0}
 .pv a{padding:12px 9px;text-decoration:none}
 .pv a:hover{color:#fff}
 .pv a[aria-current]{color:#fff;box-shadow:inset 0 -2px #fff}

@@ -1,8 +1,7 @@
-/* Shared by all three directions: WebGL2 setup, one clock, pausing, a smoothed pointer. No libraries. */
+/* WebGL2 setup, one clock for everything that moves, and pausing. Nothing here follows the pointer. No libraries. */
 const KF = (() => {
   const root = document.documentElement, items = [];
   const still = matchMedia('(prefers-reduced-motion: reduce)');
-  const ptr = { x: .5, y: .5, tx: .5, ty: .5 };
   let saved = null; try { saved = localStorage.getItem('kf-motion'); } catch {}
   let paused = saved ? saved === 'off' : still.matches;
   let clock = 0, last = 0, raf = 0, acc = 0, q = 1, slow = 0, seen = 0;
@@ -15,15 +14,13 @@ const KF = (() => {
     if (live && q > .4 && ++seen) { if (dt > .034) slow++; if (seen >= 40) { if (slow > 22) { q *= .7; items.forEach(i => i.fit()); } seen = slow = 0; } }
     if (live && acc < 1 / 45) return plan();          // about 30 to 45 frames a second is plenty for a slow sky
     if (live) clock += acc;
-    const k = 1 - Math.exp(-acc * 2.2); acc = 0;
-    ptr.x += (ptr.tx - ptr.x) * k; ptr.y += (ptr.ty - ptr.y) * k;
-    for (const it of items) if (it.on || !live) it.draw(clock, ptr);
+    acc = 0;
+    for (const it of items) if (it.on || !live) it.draw(clock);
     if (live && items.some(i => i.on)) plan();
   }
   const plan = () => { if (!raf) raf = requestAnimationFrame(frame); };
   const kick = () => { if (!raf) { last = performance.now(); acc = 1; plan(); } };
 
-  addEventListener('pointermove', e => { ptr.tx = e.clientX / innerWidth; ptr.ty = e.clientY / innerHeight; }, { passive: true });
   addEventListener('scroll', kick, { passive: true });
   document.addEventListener('visibilitychange', kick);
 
@@ -88,5 +85,5 @@ float ns(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
 return mix(mix(mix(hh(i),hh(i+vec3(1,0,0)),f.x),mix(hh(i+vec3(0,1,0)),hh(i+vec3(1,1,0)),f.x),f.y),mix(mix(hh(i+vec3(0,0,1)),hh(i+vec3(1,0,1)),f.x),mix(hh(i+vec3(0,1,1)),hh(i+vec3(1,1,1)),f.x),f.y),f.z);}
 float fbm(vec3 p,int n){float s=0.,a=.5;for(int i=0;i<n;i++){s+=a*ns(p);p=p*2.03+17.1;a*=.5;}return s;}
 `;
-  return { gl, add, ptr, kick, noise, get paused() { return paused; }, get quality() { return q; }, get clock() { return clock; } };
+  return { gl, add, kick, noise, get paused() { return paused; }, get quality() { return q; }, get clock() { return clock; } };
 })();
