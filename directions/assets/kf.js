@@ -70,7 +70,8 @@ const KF = (() => {
     const it = { on: true, draw };
     new IntersectionObserver(es => { it.on = es[0].isIntersecting; kick(); }, { rootMargin: '80px' }).observe(canvas);
     it.fit = () => {
-      const k = Math.min(devicePixelRatio || 1, dpr) * q, w = Math.max(1, Math.round(canvas.clientWidth * k)), h = Math.max(1, Math.round(canvas.clientHeight * k));
+      // never bigger than the window: a canvas missing its styles would otherwise grow each time it's resized
+      const k = Math.min(devicePixelRatio || 1, dpr) * q, w = Math.max(1, Math.round(Math.min(canvas.clientWidth, innerWidth) * k)), h = Math.max(1, Math.round(Math.min(canvas.clientHeight, innerHeight * 1.2) * k));
       if (w !== canvas.width || h !== canvas.height) { canvas.width = w; canvas.height = h; if (resize) resize(w, h, k); }
       kick();
     };
