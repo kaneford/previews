@@ -1,6 +1,6 @@
 /* The pointer's reticle. A soft dot keeps up with the pointer; a faint ring follows a beat behind with a small satellite
    in orbit. Over anything you can use (a link, a button, the slider) the ring opens into corner brackets that frame it;
-   over a named star or the moon the brackets lock onto it. With the keyboard, the brackets move to whatever has focus.
+   over a named star, the moon, a peak, a tree or the valley the brackets lock onto it. With the keyboard, the brackets move to whatever has focus.
    It never replaces the pointer or the focus outline; it only makes them easier to find and follow.
    Off on touch screens and in forced colours. With motion paused it keeps up without lagging, and the satellite stops. */
 function Spotter(sky) {
@@ -23,7 +23,7 @@ function Spotter(sky) {
     const use = e && e.closest(USE);
     if (use) { const r = use.getBoundingClientRect(); return { k: 'use', x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width + 12, h: r.height + 12 }; }
     const s = sky && sky.target && sky.target();
-    if (s) { const z = s.r ? s.r * 2 + 18 : 26; return { k: 'star', name: s.name, x: s.x, y: s.y, w: z, h: z }; }
+    if (s) { const z = s.r ? s.r * 2 + 18 : 26; return { k: 'star', name: s.name, x: s.x, y: s.y, w: s.w ? s.w + 12 : z, h: s.h ? s.h + 12 : z }; }
     return { k: 'free', x: px, y: py, w: 22, h: 22 };
   }
   const px1 = v => v.toFixed(1) + 'px';

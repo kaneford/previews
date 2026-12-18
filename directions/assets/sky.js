@@ -135,7 +135,8 @@ o=vec4((vec3(1.,.98,.97)*coma+vec3(.72,.82,1.)*(halo+gas)+vec3(1.,.86,.86)*dust)
   KF.add(canvas, draw, { resize: (w, h, k) => { W = w; H = h; K = k; cometAt = null; face(); } });
 
   /* --- point at a star to learn its name, and when the light you're seeing set out. o.cover says what's hidden
-     (behind the land, or the moon); o.own names things in front of the sky (the moon). The label is a small
+     (behind the land, or the moon); o.own names things in front of the sky (the moon, and the land's peaks, trees and
+     valley). An own thing that sets ret keeps the label's small reticle; the rest are framed by the pointer's. The label is a small
      technical callout: a reticle on the star, a leader line, and the words, opening away from the nearest edges. --- */
   const tag = o.names && matchMedia('(hover: hover)').matches ? o.names : null; let near = null, spot = null;
   const yr = new Date().getFullYear(), round = (v, n) => Math.round(v / n) * n, num = v => v.toLocaleString('en-US');
@@ -149,7 +150,7 @@ o=vec4((vec3(1.,.98,.97)*coma+vec3(.72,.82,1.)*(halo+gas)+vec3(1.,.86,.86)*dust)
   }
   function pin(x, y) { // x, y in client pixels
     spot = { x, y }; tag.style.transform = `translate(${x}px,${y}px)`;
-    tag.classList.toggle('l', x > innerWidth - 330); tag.classList.toggle('d', y < 150);
+    tag.classList.toggle('l', x > innerWidth - 370); tag.classList.toggle('d', y < 150);
   }
   function place() { const q = at(near.v); pin(q.x / K, (H - q.y) / K); }
   if (tag) {
@@ -170,15 +171,16 @@ o=vec4((vec3(1.,.98,.97)*coma+vec3(.72,.82,1.)*(halo+gas)+vec3(1.,.86,.86)*dust)
       if ((best && best.name) !== (near && near.name)) {
         near = best; tag.classList.remove('on');
         if (near) {
-          parts.b.textContent = near.name; tag.classList.toggle('own', !!near.own);
+          parts.b.textContent = near.name; tag.classList.toggle('own', !!near.own && !near.ret);
           parts.tech.textContent = near.own ? near.tech : [near.con, 'mag ' + near.mag.toFixed(1), near.ly ? (near.ly < 100 ? near.ly.toFixed(1) : num(Math.round(near.ly))) + ' ly' : ''].filter(Boolean).join(' · ');
           parts.say.textContent = near.own ? near.say : ago(near.ly);
           void tag.offsetWidth; tag.classList.add('on');      // restart the little draw-in for each new star
         }
       }
+      else if (best && best.own) near = best;                // the same thing, a little further along (the valley follows you)
       if (near && near.own) pin(near.x, near.y); else if (near) place();
     }, { passive: true });
   }
   // local sidereal time, in hours, for the sky as drawn (which turns faster than life); and what's named now, for the pointer's reticle
-  return { at: v => at(v), target: () => !near ? null : near.own ? { x: near.cx, y: near.cy, r: near.r, name: near.name } : spot && { x: spot.x, y: spot.y, r: 0, name: near.name }, lst: () => (((280.46061837 + 360.98564736629 * (jd0 + tNow * o.speed / 86400 - 2451545) + lon) % 360) + 360) % 360 / 15, speed: o.speed };
+  return { at: v => at(v), target: () => !near ? null : near.own ? { x: near.cx, y: near.cy, r: near.r, w: near.w, h: near.h, name: near.name } : spot && { x: spot.x, y: spot.y, r: 0, name: near.name }, lst: () => (((280.46061837 + 360.98564736629 * (jd0 + tNow * o.speed / 86400 - 2451545) + lon) % 360) + 360) % 360 / 15, speed: o.speed };
 }

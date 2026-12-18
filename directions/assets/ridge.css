@@ -14,11 +14,11 @@ body{font:400 18px/1.6 "Albert Sans",system-ui,sans-serif;color:var(--snow);back
 .star-name.own .ret{display:none}
 .star-name.l .ldr{left:-49px}.star-name.d .ldr{top:5px}
 .star-name .ldr path{stroke-dasharray:60}
-.star-name .lbl{position:absolute;left:54px;top:-27px;translate:0 -50%;padding:7px 11px 8px;background:#0f0d1bc4;border-left:1px solid var(--lav);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.star-name .lbl{position:absolute;left:54px;top:-27px;translate:0 -50%;width:max-content;max-width:290px;white-space:normal;padding:7px 11px 8px;background:#0f0d1bc4;border-left:1px solid var(--lav);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 .star-name.l .lbl{left:auto;right:54px;text-align:right;border-left:0;border-right:1px solid var(--lav)}
 .star-name.d .lbl{top:27px}
-.star-name b{display:block;font:500 12px/1.35 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#fff}
-.star-name .tech{display:block;font:400 11px/1.5 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--lav)}
+.star-name b{display:block;white-space:nowrap;font:500 12px/1.35 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#fff}
+.star-name .tech{display:block;white-space:nowrap;font:400 11px/1.5 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--lav)}
 .star-name .say{display:block;margin-top:3px;font-size:14px;line-height:1.35;color:#ddd6e8}
 .star-name .tech:empty,.star-name .say:empty{display:none}
 /* drawn in each time: the reticle closes on the star, the leader runs out, the label opens */
@@ -72,8 +72,8 @@ h1{font-weight:300;font-size:clamp(34px,4.7vw,70px);line-height:1.1;letter-spaci
 .woods img{position:absolute;left:0;bottom:var(--soil);width:100%;height:calc(100% - var(--soil));object-fit:cover;object-position:var(--pos) 100%}
 .woods::after{content:"";position:absolute;inset:auto 0 -1px;height:calc(var(--soil) + 2px);background:var(--night)}
 .mist{position:absolute;left:-30%;width:160%;filter:blur(26px);border-radius:50%}
-.m1{bottom:22%;height:16%;background:linear-gradient(#9a89b500,#9a89b566,#9a89b500);animation:drift 70s ease-in-out infinite alternate}
-.m2{bottom:11%;height:13%;background:linear-gradient(#a693bf00,#a693bf70,#a693bf00);animation:drift 46s ease-in-out infinite alternate-reverse}
+.m1{bottom:25%;height:16%;background:linear-gradient(#9a89b500,#9a89b566,#9a89b500);animation:drift 70s ease-in-out infinite alternate}
+.m2{bottom:17%;height:13%;background:linear-gradient(#a693bf00,#a693bf70,#a693bf00);animation:drift 46s ease-in-out infinite alternate-reverse}
 @keyframes drift{from{transform:translateX(-7%)}to{transform:translateX(7%)}}
 .still .mist{animation-play-state:paused}
 .note{position:absolute;z-index:3;inset:auto var(--gut) 18px;font-size:15px;line-height:1.5;color:var(--ash);display:flex;flex-wrap:wrap;gap:2px 18px;justify-content:space-between;align-items:center}
@@ -104,7 +104,9 @@ h2{font-weight:500;font-size:20px;line-height:1.3}
 .dial text{font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;fill:var(--ash)}
 .readout{position:absolute;right:var(--gut);bottom:18px;font:400 12px/1.5 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ash);white-space:nowrap;opacity:0;font-variant-numeric:tabular-nums}
 /* the work sits on the night sky, darkened so the words read, with the moon in front of it */
-.work{background:linear-gradient(var(--night),#121116d1 30vh);padding:clamp(60px,9vw,150px) 0 0}
+.work{--fade:30vh;background:linear-gradient(var(--night),#121116d1 30vh)}
+/* the moon rises out of the land through a little night, not from behind a straight edge (this band is also the top padding) */
+.work::before{content:"";display:block;position:relative;z-index:1;height:var(--fade);margin:-1px 0 calc(clamp(60px,9vw,150px) - var(--fade));pointer-events:none;background:linear-gradient(var(--night) 10%,#12111600)}
 .work .wrap{position:relative;z-index:1}
 .work h2{color:var(--lav)}
 /* labels in small technical type: a section's number and a hairline, a project's number and field, years */
@@ -190,8 +192,16 @@ html:not(.js) .work,.no-gl .work{background:var(--night)}
 @media (max-width:1000px){.woods{--pos:68%}}
 @media (hover:none){.point{display:none}}
 @media (max-width:1000px){.tele .wide{display:none}}
+@media (max-width:1359.98px){.tele .xl{display:none}}
+/* a tall, narrow screen (a tablet held upright): the moon at the top, the words below it, as on a phone */
+@media (max-width:1099.98px) and (max-aspect-ratio:4/5){
+  .row{max-width:none;min-height:88vh;justify-content:flex-end;padding-bottom:12vh}
+  .row .t,.row .l{text-shadow:0 0 22px #121116,0 0 6px #121116}
+  .readout{display:none}
+}
 @media (max-width:760px){
   body{font-size:17px}
+  .work{--fade:20vh}
   .head{flex-direction:column;gap:8px}
   .nav{padding-top:4px;font-size:16px;gap:0 18px}
   .hero-text{padding-top:34px}
